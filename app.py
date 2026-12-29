@@ -102,8 +102,51 @@ st.subheader(f"本日の厳選ピック（{len(picks_named)}件 / 基準 {min_sc
 if picks_named.empty:
     st.info("本日は基準を満たす銘柄がありません（見送り・キャッシュ温存）。下の希望銘柄カルテをご確認ください。")
 else:
-    view_cols = ["ticker", "name", "score", "close", "style", "rem_days", "dist_52w_pct", "mid_buy", "mid_stop"]
-    st.dataframe(picks_named[view_cols], use_container_width=True, hide_index=True)
+    # 最低購入代金（100株単元 × 現在値）を計算
+    picks_view = picks_named.copy()
+    picks_view["min_lot_price"] = (picks_view["close"] * 100).round(0)
+
+    # 表示する列と順番
+    view_cols = [
+        "ticker",
+        "name",
+        "score",
+        "close",
+        "min_lot_price",
+        "style",
+        "rem_days",
+        "dist_52w_pct",
+        "mid_buy",
+        "mid_stop",
+    ]
+
+    # 列名を日本語へ変換
+    rename_map = {
+        "ticker": "コード",
+        "name": "銘柄名",
+        "score": "スコア",
+        "close": "現在値",
+        "min_lot_price": "最低購入代金(100株)",
+        "style": "判定スタイル",
+        "rem_days": "残目安(日)",
+        "dist_52w_pct": "52週高値比(%)",
+        "mid_buy": "買い目安",
+        "mid_stop": "損切り目安",
+    }
+
+    st.dataframe(
+        picks_view[view_cols].rename(columns=rename_map),
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "現在値": st.column_config.NumberColumn(format="%.1f円"),
+            "最低購入代金(100株)": st.column_config.NumberColumn(format="%d円"),
+            "52週高値比(%)": st.column_config.NumberColumn(format="%+.1f%%"),
+            "買い目安": st.column_config.NumberColumn(format="%d円"),
+            "損切り目安": st.column_config.NumberColumn(format="%d円"),
+        },
+    )
+
 
 # ログ保存（ローカル検証用）
 if st.button("本日の判定結果を logs/ にCSV保存"):
