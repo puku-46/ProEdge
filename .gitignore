@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+# 個人資産・名義情報を含むExcelは必要に応じて除外
+優待管理.xlsx
+logs/*.csv
